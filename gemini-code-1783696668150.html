@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 8 Interactive Science Practice Portal (100+ Questions)</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --success: #10b981;
+            --error: #ef4444;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        header { text-align: center; margin-bottom: 25px; max-width: 900px; width: 100%; }
+        header h1 { color: var(--primary); font-size: 2.2rem; margin-bottom: 8px; }
+        header p { color: var(--text-light); font-size: 1rem; }
+        .container { max-width: 900px; width: 100%; background: var(--surface); padding: 30px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .filter-section { margin-bottom: 20px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .btn-filter { background: none; border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; color: var(--text-light); transition: all 0.2s ease; }
+        .btn-filter.active, .btn-filter:hover { border-color: var(--primary); background: var(--primary); color: white; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 0.9rem; color: var(--text-light); font-weight: 600; }
+        .progress-bar-container { width: 100%; height: 6px; background-color: var(--border); border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background-color: var(--primary); transition: width 0.2s ease; }
+        .question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; line-height: 1.4; }
+        .options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .option-item { border: 1px solid var(--border); padding: 12px 18px; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.2s ease; background-color: var(--surface); }
+        .option-item:hover { border-color: var(--primary); background-color: #f5f3ff; }
+        .option-item.correct { border-color: var(--success); background-color: #ecfdf5; color: #065f46; font-weight: 600; }
+        .option-item.incorrect { border-color: var(--error); background-color: #fef2f2; color: #991b1b; }
+        .option-item.disabled { pointer-events: none; }
+        .explanation-box { margin-top: 15px; padding: 12px 18px; background-color: #eff6ff; border-left: 4px solid var(--primary); border-radius: 0 6px 6px 0; display: none; font-size: 0.95rem; line-height: 1.4; }
+        .explanation-title { font-weight: 600; color: #1e40af; margin-bottom: 3px; }
+        .nav-actions { margin-top: 20px; display: flex; justify-content: flex-end; }
+        .btn-next { background-color: var(--primary); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .btn-next:hover { background-color: var(--primary-dark); }
+        .results-view { text-align: center; display: none; padding: 20px 0; }
+        .results-view h2 { font-size: 1.8rem; margin-bottom: 10px; color: var(--primary); }
+        .score-display { font-size: 3rem; font-weight: 800; margin: 15px 0; color: var(--text); }
+        .btn-restart { background-color: var(--text); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 15px; }
+        @media (max-width: 600px) { header h1 { font-size: 1.6rem; } .container { padding: 15px; } .question-text { font-size: 1.05rem; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Class 8 Science Complete Quiz App</h1>
+        <p>Comprehensive standard-based evaluations for Chapters 1, 2, and 11</p>
+    </header>
+
+    <div class="container">
+        <div class="filter-section" id="filterSection">
+            <button class="btn-filter active" onclick="filterQuiz('all')">All Chapters (105 Qs)</button>
+            <button class="btn-filter" onclick="filterQuiz('crop')">Crop Production (35 Qs)</button>
+            <button class="btn-filter" onclick="filterQuiz('micro')">Microorganisms (35 Qs)</button>
+            <button class="btn-filter" onclick="filterQuiz('force')">Force & Pressure (35 Qs)</button>
+        </div>
+
+        <div id="quizWindow">
+            <div class="quiz-header">
+                <span id="questionTrack">Question 1 of 105</span>
+                <span id="chapterTag" style="text-transform: uppercase; color: var(--primary);">Loading...</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="question-text" id="questionText">Loading question details...</div>
+            <ul class="options-list" id="optionsList"></ul>
+            <div class="explanation-box" id="explanationBox">
+                <div class="explanation-title">💡 Concept Verification</div>
+                <div id="explanationText">Explanation body...</div>
+            </div>
+            <div class="nav-actions">
+                <button class="btn-next" id="nextBtn" onclick="handleNext()">Check Answer</button>
+            </div>
+        </div>
+
+        <div class="results-view" id="resultsWindow">
+            <h2>Evaluation Complete</h2>
+            <p>Your performance report has been compiled successfully:</p>
+            <div class="score-display" id="scoreDisplay">0 / 0</div>
+            <p id="performanceFeedback" style="font-weight: 500; color: var(--text-light);"></p>
+            <button class="btn-restart" onclick="restartQuiz()">Restart Dynamic Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const masterQuestionBank = [
+            // ==================== CHAPTER 1: CROP PRODUCTION AND MANAGEMENT (1-35) ====================
+            {
+                chapter: 'crop',
+                question: 'Which Latin words form the term "Agriculture"?',
+                options: ['Agra and Culture', 'Ager and Cultura', 'Agri and Cultus', 'Agro and Elementum'],
+                correct: 1,
+                explanation: '"Agriculture" is derived from the Latin words "ager" meaning field and "cultura" meaning cultivation.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Large scale cultivation of vegetables, fruits, and flower plants is technically termed as:',
+                options: ['Apiculture', 'Silviculture', 'Horticulture', 'Pisciculture'],
+                correct: 2,
+                explanation: 'Horticulture refers specifically to the branch of agriculture that deals with large scale cultivation of fruits, vegetables, and ornamental plants.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Plants of the same kind grown and cultivated in large quantities in a field are simply known as:',
+                options: ['Produce', 'Crop', 'Vegetation', 'Flora'],
+                correct: 1,
+                explanation: 'When plants of the same variety are cultivated on a massive scale collectively, they are defined as a crop.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Identify the choice that contains only Kharif crops:',
+                options: ['Wheat and Gram', 'Paddy and Maize', 'Mustard and Linseed', 'Pea and Barley'],
+                correct: 1,
+                explanation: 'Kharif crops are rainy season crops (June to September). Paddy, maize, soyabean, groundnut, and cotton are Kharif crops.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Rabi crops are typically grown during which months of the year?',
+                options: ['June to September', 'October to March', 'March to June', 'January to August'],
+                correct: 1,
+                explanation: 'Rabi crops are winter season crops generally grown between October and March.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Why can paddy not be grown successfully in the winter season?',
+                options: ['It requires very low temperatures', 'It requires a massive amount of water found only in monsoons', 'Its seeds cannot germinate in frost conditions', 'It gets easily destroyed by atmospheric nitrogen'],
+                correct: 1,
+                explanation: 'Paddy requires heavy water resources and plenty of warmth, which matches the monsoon rain cycle perfectly.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The first step before growing any crop involves the preparation of soil. This includes:',
+                options: ['Adding chemical weedicides directly', 'Turning and loosening the soil layers', 'Flooding the area with water', 'Sowing large seed batches manually'],
+                correct: 1,
+                explanation: 'Preparing the soil by turning and loosening it allows the plant roots to breathe and penetrate deep into the subsoil.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The agricultural process of loosening and turning the soil is called:',
+                options: ['Leveling', 'Tilling or Ploughing', 'Harvesting', 'Winnowing'],
+                correct: 1,
+                explanation: 'Tilling or ploughing is the absolute primary process used to break up compact soil matrices.'
+            },
+            {
+                chapter: 'crop',
+                question: 'What is the utility of a "Leveler" in agricultural practices?',
+                options: ['It cuts down weeds uniformly', 'It crushes big crumbs of soil and prevents soil erosion by wind/water', 'It separates chaff from grain clusters', 'It sprays fertilizers at high velocity'],
+                correct: 1,
+                explanation: 'Leveling helps keep loose topsoil from blowing away and ensures uniform irrigation distribution across the field.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which traditional implement is made of wood, pulled by a pair of bulls, and contains a triangular iron strip called a ploughshare?',
+                options: ['Hoe', 'Plough', 'Cultivator', 'Combine'],
+                correct: 1,
+                explanation: 'A traditional plough consists of a primary wood shaft (ploughshaft) and a strong triangular iron component called a ploughshare.'
+            },
+            {
+                chapter: 'crop',
+                question: 'An agricultural implement used simply for removing weeds and for loosening soil, containing a strong broad plate of iron working like a blade, is:',
+                options: ['Seed Drill', 'Hoe', 'Sickle', 'Silo'],
+                correct: 1,
+                explanation: 'A hoe is a simple traditional tool optimized for clearing weed groups and manipulating topsoil manually or with livestock assistance.'
+            },
+            {
+                chapter: 'crop',
+                question: 'What is the main advantage of using a tractor-driven cultivator over manual methods?',
+                options: ['It eliminates the need for any water supply', 'It saves both valuable labor and active operational time', 'It automatically adds chemical nitrogen to the earth', 'It kills friendly earthworms instantly'],
+                correct: 1,
+                explanation: 'Modern tractor-driven cultivators reduce human workload and complete field preparation tasks faster.'
+            },
+            {
+                chapter: 'crop',
+                question: 'If you put a handful of seeds into a container of water, healthy seeds will sink while damaged ones float. Why do damaged seeds float?',
+                options: ['They become filled with heavy mineral salts', 'They become hollow and lighter inside due to pests/decay', 'They absorb water at double the normal rate', 'They develop microscopic wings'],
+                correct: 1,
+                explanation: 'Damaged seeds lose internal mass due to insect attacks or decay, making them hollow, light, and buoyant.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Why is a modern mechanical seed drill preferred over manual broadcasting (scattering by hand)?',
+                options: ['It sows seeds randomly without fixed depth', 'It ensures seeds are sown uniformly at correct distances and depths, then covers them with soil', 'It converts seeds into seedlings instantly inside the device', 'It requires no tractor attachment'],
+                correct: 1,
+                explanation: 'Seed drills ensure uniform depth, equal spacing, and proper covering to safeguard seeds from being eaten by birds.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The process of shifting small, healthy seedlings from a dedicated nursery bed to the main open field is called:',
+                options: ['Sowing', 'Transplantation', 'Tilling', 'Broadcasting'],
+                correct: 1,
+                explanation: 'Crops like paddy, tomatoes, and chillies are started in nurseries and then transplanted into fields to maximize survival rates.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Organic substances obtained naturally from the decomposition of plant waste or animal excreta are called:',
+                options: ['Fertilizers', 'Manure', 'Weedicides', 'Pesticides'],
+                correct: 1,
+                explanation: 'Manure is completely organic and prepared naturally in fields or compost pits by bacterial and fungal decomposition.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Chemical substances produced in factories that are highly rich in specific targeted plant nutrients are called:',
+                options: ['Manure', 'Fertilizers', 'Humus compounds', 'Compost matrices'],
+                correct: 1,
+                explanation: 'Fertilizers are inorganic chemical salts manufactured in industrial environments to supply specific elements like N, P, and K.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which of the following elements is NOT typically a primary component of commercial chemical NPK fertilizers?',
+                options: ['Nitrogen', 'Phosphorus', 'Potassium', 'Sodium'],
+                correct: 3,
+                explanation: 'NPK stands explicitly for Nitrogen (N), Phosphorus (P), and Potassium (K).'
+            },
+            {
+                chapter: 'crop',
+                question: 'Excessive use of chemical fertilizers over long durations can result in:',
+                options: ['Uncontrollable increase in humus levels', 'Soil becoming highly infertile and causing water pollution', 'Complete structural immunity against plant pests', 'Elimination of the need for any irrigation water'],
+                correct: 1,
+                explanation: 'Overusing chemical fertilizers alters soil pH, reduces natural soil health over time, and leads to nutrient runoff into nearby water bodies.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which of these processes helps replenish soil nutrients naturally without adding external fertilizers or manures?',
+                options: ['Deforestation', 'Crop Rotation', 'Overgrazing', 'Intensive tilling'],
+                correct: 1,
+                explanation: 'Crop rotation involves growing different crops alternately (e.g., legumes after wheat) to let the soil naturally recover its nutrient balance.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which bacteria live symbiotically in the root nodules of leguminous plants to fix atmospheric nitrogen?',
+                options: ['Lactobacillus', 'Rhizobium', 'Salmonella', 'E. coli'],
+                correct: 1,
+                explanation: 'Rhizobium bacteria fix atmospheric nitrogen gas directly inside the root systems of legumes like beans and peas.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Unlike chemical fertilizers, natural organic manure adds a massive amount of which component to the soil?',
+                options: ['Urea salts', 'Humus', 'Superphosphates', 'Potassium nitrate'],
+                correct: 1,
+                explanation: 'Manure is made of decayed organic matter, providing the soil with a large amount of organic humus that improves its structure.'
+            },
+            {
+                chapter: 'crop',
+                question: 'How does organic manure improve the water-retaining capacity of sandy soils?',
+                options: ['It chemically seals the spaces between particles', 'It enhances soil texture and porosity, allowing it to hold more water molecules', 'It evaporates excess water immediately', 'It repels water toward the bottom rocks'],
+                correct: 1,
+                explanation: 'Organic manure improves soil porosity, which helps sandy soils hold onto water and gives clayey soils better drainage.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The supply of water to crops at regular intervals is broadly called:',
+                options: ['Manuring', 'Irrigation', 'Water-logging', 'Broadcasting'],
+                correct: 1,
+                explanation: 'Irrigation is the controlled artificial application of water to crops at strategic times during their growth cycle.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which of the following list contains only traditional methods of irrigation?',
+                options: ['Sprinkler system and Drip system', 'Moat, Chain pump, Dhekli, and Rahat', 'Drip system and Rahat pump', 'Tube wells and Sprinklers'],
+                correct: 1,
+                explanation: 'Moat (pulley system), chain pump, dhekli, and rahat (lever system) are traditional irrigation methods that rely on manual labor or livestock.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which modern irrigation method uses rotating nozzles to mimic natural rainfall over uneven terrains?',
+                options: ['Drip system', 'Sprinkler system', 'Moat system', 'Rahat system'],
+                correct: 1,
+                explanation: 'The sprinkler system pumps water through pipes with rotating nozzles, spraying it evenly over crops like rain. This is highly effective for sandy or uneven land.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The best irrigation method for saving water in arid regions, where water is delivered drop-by-drop right at the base of the roots, is the:',
+                options: ['Sprinkler system', 'Drip system', 'Chain pump system', 'Dhekli system'],
+                correct: 1,
+                explanation: 'The drip system minimizes water waste by delivering water directly to the roots drop by drop, making it perfect for dry regions.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Undesirable wild plants that grow naturally alongside the main cultivated crop in a field are termed:',
+                options: ['Seedlings', 'Weeds', 'Horticultural shrubs', 'Legumes'],
+                correct: 1,
+                explanation: 'Weeds are unwanted plants that compete with your crops for water, space, light, and nutrients.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The manual or chemical removal of weeds from an agricultural field is known as:',
+                options: ['Threshing', 'Weeding', 'Winnowing', 'Tilling'],
+                correct: 1,
+                explanation: 'Weeding is the process of removing unwanted vegetation to give your main crops full access to soil nutrients.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Which chemical is commonly used as a weedicide to destroy wild plants without harming the primary crops?',
+                options: ['Sodium Benzoate', '2,4-D', 'Penicillin', 'Rhizobium salt'],
+                correct: 1,
+                explanation: '2,4-D is a common selective weedicide sprayed in fields to kill broad-leaved weeds without damaging cereal crops.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The cutting and gathering of a mature crop after it ripens is called:',
+                options: ['Sowing', 'Harvesting', 'Ploughing', 'Leveling'],
+                correct: 1,
+                explanation: 'Harvesting is the process of cutting and gathering mature crops, which usually happens 3 to 4 months after sowing.'
+            },
+            {
+                chapter: 'crop',
+                question: 'The process of separating the grain seeds from the harvested chaff is called:',
+                options: ['Tilling', 'Threshing', 'Weeding', 'Sowing'],
+                correct: 1,
+                explanation: 'Threshing is the process of separating edible grains from the dry chaff covering them.'
+            },
+            {
+                chapter: 'crop',
+                question: 'What is a "Combine" machine in modern farming practices?',
+                options: ['A device combining fertilization and weeding functions', 'A combined harvester and thresher working together', 'A machine mixing sand and clay soil matrices', 'A combination seed drill and leveler tool'],
+                correct: 1,
+                explanation: 'A combine harvester is a large machine that cuts, threshes, and cleans grains all in a single pass.'
+            },
+            {
+                chapter: 'crop',
+                question: 'Large-scale storage facilities used to protect harvested grains from pests like rats and insects are called:',
+                options: ['Nurseries and Greenhouses', 'Silos and Granaries', 'Compost pits', 'Open stables'],
+                correct: 1,
+                explanation: 'Silos and granaries are specialized facilities designed to keep harvested grains dry and safe from pests.'
+            },
+            {
+                chapter: 'crop',
+                question: 'What is "Animal Husbandry"?',
+                options: ['Using animals to clear wild forest zones', 'Rearing, feeding, and caring for domestic animals on a large scale for food and other products', 'The scientific study of wild animal migrations', 'Hunting animals for sports and games'],
+                correct: 1,
+                explanation: 'Animal husbandry is the branch of agriculture focused on raising and caring for livestock for meat, milk, eggs, and wool.'
+            },
+
+            // ==================== CHAPTER 2: MICROORGANISMS: FRIEND AND FOE (36-70) ====================
+            {
+                chapter: 'micro',
+                question: 'Living organisms that are too small to be seen with the naked eye, requiring a microscope to view them, are called:',
+                options: ['Macro-organisms', 'Microorganisms or Microbes', 'Biotic cells', 'Parasitic flora'],
+                correct: 1,
+                explanation: 'Microorganisms are microscopic life forms that cannot be seen clearly without magnification.'
+            },
+            {
+                chapter: 'micro',
+                question: 'What hard, protective outer covering do many microorganisms form to survive extreme conditions like freezing cold or intense heat?',
+                options: ['Shell', 'Cyst', 'Capsule', 'Wall'],
+                correct: 1,
+                explanation: 'A cyst is a tough, protective wall that allows microbes to remain dormant until favorable conditions return.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Which of the following is NOT one of the four primary major groups of microorganisms?',
+                options: ['Bacteria', 'Fungi', 'Protozoa', 'Viruses'],
+                correct: 3,
+                explanation: 'While viruses are microscopic, they are often categorized separately because they reproduce only inside host cells, unlike bacteria, fungi, protozoa, and algae.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Why are viruses considered borderline entities between living and non-living things?',
+                options: ['They look like plants but move like animals', 'They show no signs of life until they enter the cell of a host organism', 'They lack genetic material entirely', 'They can live only inside hot water springs'],
+                correct: 1,
+                explanation: 'Viruses do not carry out metabolic functions on their own; they use the molecular machinery of a host cell to replicate.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Which bacterium is responsible for promoting the formation of curd from milk?',
+                options: ['Rhizobium', 'Lactobacillus', 'Salmonella', 'Vibrio cholerae'],
+                correct: 1,
+                explanation: 'Lactobacillus multiplies in milk, converting its sugars into lactic acid to turn it into curd.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Yeast reproduces rapidly and produces which gas during respiration, causing baking dough to rise?',
+                options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'],
+                correct: 1,
+                explanation: 'Yeast releases carbon dioxide bubbles during fermentation, which gets trapped in the dough and causes it to rise.'
+            },
+            {
+                chapter: 'micro',
+                question: 'The process of converting sugar solutions into alcohol by yeast cells is known as:',
+                options: ['Pasteurization', 'Fermentation', 'Nitrification', 'Sterilization'],
+                correct: 1,
+                explanation: 'Fermentation is the anaerobic breakdown of sugars into alcohol, a process widely used in brewing and baking.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Who discovered the biological process of fermentation in the year 1857?',
+                options: ['Alexander Fleming', 'Louis Pasteur', 'Edward Jenner', 'Robert Koch'],
+                correct: 1,
+                explanation: 'Louis Pasteur discovered fermentation in 1857, laying the groundwork for modern microbiology.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Medicines made from microbes that kill or stop the growth of disease-causing microorganisms are called:',
+                options: ['Vaccines', 'Antibiotics', 'Antiseptics', 'Antibodies'],
+                correct: 1,
+                explanation: 'Antibiotics are chemical compounds used to treat bacterial infections by disrupting their growth.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Who discovered the very first antibiotic, Penicillin, in 1929?',
+                options: ['Louis Pasteur', 'Alexander Fleming', 'Edward Jenner', 'Robert Koch'],
+                correct: 1,
+                explanation: 'Alexander Fleming discovered penicillin in 1929 after noticing a green mold inhibiting bacterial growth in a petri dish.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Which of the following is a common antibiotic widely used in modern medicine?',
+                options: ['Paracetamol', 'Streptomycin', 'Sodium benzoate', '2,4-D weedicide'],
+                correct: 1,
+                explanation: 'Streptomycin, tetracycline, and erythromycin are well-known antibiotics derived from fungi and bacteria.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Why are antibiotics completely ineffective against viral diseases like the common cold or flu?',
+                options: ['Viruses absorb antibiotics as food sources', 'Viruses do not have the cellular mechanisms that antibiotics target', 'Viruses are much larger than bacteria', 'Antibiotics work only inside human blood plasma cells'],
+                correct: 1,
+                explanation: 'Antibiotics target bacterial cell walls or metabolic pathways, which viruses do not have.'
+            },
+            {
+                chapter: 'micro',
+                question: 'When a dead or weakened microbe is introduced into a healthy body to trigger immunity, the solution is called a:',
+                options: ['Antibiotic', 'Vaccine', 'Disinfectant', 'Antivenom'],
+                correct: 1,
+                explanation: 'Vaccines train the immune system by exposing it to harmless versions of a pathogen, preparing it to fight future infections.'
+            },
+            {
+                chapter: 'micro',
+                question: 'What protective substances does the human body produce to fight off invading pathogens?',
+                options: ['Antigens', 'Antibodies', 'Antibiotics', 'Hormones'],
+                correct: 1,
+                explanation: 'Antibodies are specialized proteins produced by white blood cells to neutralize specific foreign invaders.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Who discovered the smallpox vaccine in 1798?',
+                options: ['Robert Koch', 'Edward Jenner', 'Louis Pasteur', 'Alexander Fleming'],
+                correct: 1,
+                explanation: 'Edward Jenner created the world\'s first successful vaccine in 1798, wiping out smallpox.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Microorganisms like blue-green algae help increase soil fertility by fixing which atmospheric element?',
+                options: ['Oxygen', 'Nitrogen', 'Carbon', 'Argon'],
+                correct: 1,
+                explanation: 'Blue-green algae (cyanobacteria) can fix nitrogen from the air, enriching the soil with usable nitrogen compounds.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Disease-causing microorganisms are scientifically referred to as:',
+                options: ['Carriers', 'Pathogens', 'Vectors', 'Antibodies'],
+                correct: 1,
+                explanation: 'Pathogens are any microbes—like certain bacteria, viruses, fungi, or protozoa—that cause disease.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Microbial diseases that can spread from an infected person to a healthy person through air, water, food, or physical contact are called:',
+                options: ['Deficiency diseases', 'Communicable diseases', 'Hereditary diseases', 'Chronic disorders'],
+                correct: 1,
+                explanation: 'Diseases like tuberculosis, cholera, and the common cold are communicable because they easily spread between people.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Insects or animals that carry pathogens from one place to another without getting sick themselves are called:',
+                options: ['Pathogens', 'Carriers or Vectors', 'Antibiotics', 'Parasites'],
+                correct: 1,
+                explanation: 'Carriers, or vectors, transport pathogens to new hosts. Common examples include houseflies and mosquitoes.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Which vector is responsible for carrying the protozoan parasite (Plasmodium) that causes malaria?',
+                options: ['Female Aedes mosquito', 'Female Anopheles mosquito', 'Housefly', 'Cockroach'],
+                correct: 1,
+                explanation: 'The female Anopheles mosquito transmits the malaria parasite when it bites a human host.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Which insect acts as the primary vector for spreading the dangerous Dengue virus?',
+                options: ['Female Anopheles mosquito', 'Female Aedes mosquito', 'Male Culex mosquito', 'Fleas'],
+                correct: 1,
+                explanation: 'The female Aedes mosquito carries and transmits the virus responsible for Dengue fever.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Identify the pair where BOTH diseases are caused specifically by viral pathogens in humans:',
+                options: ['Cholera and Typhoid', 'Tuberculosis and Malaria', 'Polio and Chicken Pox', 'Anthrax and Rust of Wheat'],
+                correct: 2,
+                explanation: 'Polio, chickenpox, measles, and hepatitis A are all caused by viral infections.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Tuberculosis (TB) is a communicable disease transmitted through the air. What is its causative agent?',
+                options: ['Virus', 'Bacteria', 'Protozoa', 'Fungi'],
+                correct: 1,
+                explanation: 'Tuberculosis is a bacterial infection caused by Mycobacterium tuberculosis, which spreads through airborne droplets.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Who discovered the bacterium *Bacillus anthracis*, which causes the dangerous anthrax disease, in 1876?',
+                options: ['Louis Pasteur', 'Robert Koch', 'Edward Jenner', 'Alexander Fleming'],
+                correct: 1,
+                explanation: 'Robert Koch discovered the anthrax bacterium in 1876, establishing a clear link between microbes and specific diseases.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Foot-and-mouth disease, a highly contagious ailment affecting livestock, is caused by a:',
+                options: ['Bacterium', 'Virus', 'Fungus', 'Protozoan'],
+                correct: 1,
+                explanation: 'Foot-and-mouth disease is a severe viral infection that affects cloven-hoofed animals like cattle, sheep, and pigs.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Citrus Canker is a plant disease that affects orange and lemon trees. How does it spread, and what causes it?',
+                options: ['Fungi, spread via seeds', 'Bacteria, spread via air currents', 'Virus, spread via insect vectors', 'Protozoa, spread via root soil'],
+                correct: 1,
+                explanation: 'Citrus Canker is a bacterial disease that spreads through air and wind-driven rain, causing lesions on fruits and leaves.'
+            },
+            {
+                chapter: 'micro',
+                question: 'The plant disease known as "Rust of Wheat" is caused by which type of microorganism?',
+                options: ['Bacteria', 'Fungi', 'Virus', 'Algae'],
+                correct: 1,
+                explanation: 'Rust of wheat is a fungal disease that spreads through airborne spores or contaminated seeds, reducing crop yields.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Yellow vein mosaic of bhindi (okra) is a plant disease transmitted by insects. What is its causative microorganism?',
+                options: ['Fungus', 'Virus', 'Bacterium', 'Protozoan'],
+                correct: 1,
+                explanation: 'Yellow vein mosaic of bhindi is caused by a virus and spread from plant to plant by whiteflies.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Illness caused by eating food contaminated with poisonous toxins produced by spoilage microorganisms is called:',
+                options: ['Malnutrition', 'Food Poisoning', 'Dehydration', 'Indigestion'],
+                correct: 1,
+                explanation: 'Food poisoning occurs when microbes grow on food and release toxic substances, causing vomiting, nausea, or worse.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Chemical substances like sodium benzoate and sodium metabisulphite are commonly added to commercial foods to serve as:',
+                options: ['Coloring agents', 'Preservatives', 'Artificial sweeteners', 'Flavor enhancers'],
+                correct: 1,
+                explanation: 'Sodium benzoate and sodium metabisulphite are chemical preservatives that prevent microbial growth in jams, sauces, and squashes.'
+            },
+            {
+                chapter: 'micro',
+                question: 'How does preserving food with high concentrations of salt or sugar stop bacteria from growing?',
+                options: ['It changes the food\'s color to repel microbes', 'It removes moisture and dehydrates bacterial cells through osmosis', 'It chemically cooks the food at room temperature', 'It creates a magnetic shield around the jar'],
+                correct: 1,
+                explanation: 'Salt and sugar reduce available water, drawing moisture out of bacterial cells and stopping them from multiplying.'
+            },
+            {
+                chapter: 'micro',
+                question: 'The food preservation method of heating milk to 70°C for 15-30 seconds and then chilling it quickly is called:',
+                options: ['Fermentation', 'Pasteurization', 'Nitrification', 'Homogenization'],
+                correct: 1,
+                explanation: 'Pasteurization, invented by Louis Pasteur, kills harmful bacteria in milk without boiling it for long periods.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Why can pasteurized milk be consumed directly without boiling it first?',
+                options: ['It contains added antibiotics', 'It is completely free from harmful living microbes due to the heat treatment', 'It is made entirely of synthetic ingredients', 'It contains extra carbon dioxide gas'],
+                correct: 1,
+                explanation: 'Pasteurization eliminates pathogenic bacteria, making the milk safe to drink straight from the package.'
+            },
+            {
+                chapter: 'micro',
+                question: 'What is the primary function of denitrifying bacteria (denitrifiers) in the global nitrogen cycle?',
+                options: ['To convert animal waste directly into urea', 'To convert soluble soil nitrates back into gaseous atmospheric nitrogen', 'To absorb nitrogen gas and inject it into plant roots', 'To turn nitrogen into oxygen gas'],
+                correct: 1,
+                explanation: 'Denitrifying bacteria break down nitrates in the soil and release free nitrogen gas back into the atmosphere, keeping the cycle balanced.'
+            },
+            {
+                chapter: 'micro',
+                question: 'Why does the overall percentage of nitrogen in the atmosphere remain relatively constant over time?',
+                options: ['Nitrogen gas never interacts with living things', 'The actions of nitrogen-fixing microbes are balanced by denitrifying bacteria', 'Rainfall constantly creates new nitrogen molecules', 'Industrial factories release pure nitrogen to replace what is lost'],
+                correct: 1,
+                explanation: 'The nitrogen cycle balances the fixation of nitrogen into the soil with the release of nitrogen gas back into the air.'
+            },
+
+            // ==================== CHAPTER 3: FORCE AND PRESSURE (71-105) ====================
+            {
+                chapter: 'force',
+                question: 'In science, a push or pull acting on an object that tends to change its state of rest or motion is defined as a:',
+                options: ['Work', 'Force', 'Pressure', 'Energy'],
+                correct: 1,
+                explanation: 'A force is any interaction that, when unopposed, changes the motion or shape of an object.'
+            },
+            {
+                chapter: 'force',
+                question: 'The standard International System (SI) unit used to measure the magnitude of a force is the:',
+                options: ['Pascal (Pa)', 'Newton (N)', 'Joule (J)', 'Watt (W)'],
+                correct: 1,
+                explanation: 'The SI unit of force is named the Newton (N), in honor of Sir Isaac Newton.'
+            },
+            {
+                chapter: 'force',
+                question: 'Forces arise due to an interaction between at least how many objects?',
+                options: ['One object acting alone', 'Two interacting objects', 'Three distinct bodies', 'An infinite number of objects'],
+                correct: 1,
+                explanation: 'A force requires at least two objects interacting with each other; an isolated object cannot experience or exert a force.'
+            },
+            {
+                chapter: 'force',
+                question: 'If two forces of 10 N and 15 N are applied to a heavy box in the exact same direction, what is the net resultant force?',
+                options: ['5 N acting in the opposite direction', '25 N acting in the same direction', '150 N acting at a right angle', 'Zero Newtons'],
+                correct: 1,
+                explanation: 'When forces act in the same direction, they add together to determine the net force: $10\text{ N} + 15\text{ N} = 25\text{ N}$.'
+            },
+            {
+                chapter: 'force',
+                question: 'If two forces of 40 N and 30 N act on an object in completely opposite directions, the net resultant force will be:',
+                options: ['70 N in the direction of the larger force', '10 N in the direction of the larger force', '1200 N in a circular path', 'Zero Newtons'],
+                correct: 1,
+                explanation: 'When forces act in opposite directions, the net force is the difference between them: $40\text{ N} - 30\text{ N} = 10\text{ N}$.'
+            },
+            {
+                chapter: 'force',
+                question: 'What happens when two equal forces act on an object in opposite directions?',
+                options: ['The object accelerates at double speed', 'The net force is zero, and the object\'s state of motion does not change', 'The object instantly shatters into pieces', 'The object moves perpendicular to the forces'],
+                correct: 1,
+                explanation: 'Equal and opposite forces balance each other out, resulting in a net force of zero and no change in motion.'
+            },
+            {
+                chapter: 'force',
+                question: 'Which of the following actions demonstrates a force changing the *shape* of an object rather than its speed?',
+                options: ['Kicking a stationary football across a field', 'Stretching a rubber band or squeezing a lump of dough', 'Applying brakes to slow down a moving bicycle', 'Catching a cricket ball hit by a batsman'],
+                correct: 1,
+                explanation: 'Squeezing dough or stretching rubber bands shows how force can deform an object without moving it across a space.'
+            },
+            {
+                chapter: 'force',
+                question: 'Forces that require direct physical contact between interacting objects are called:',
+                options: ['Non-contact forces', 'Contact forces', 'Gravitational fields', 'Atmospheric currents'],
+                correct: 1,
+                explanation: 'Contact forces can only be exerted when the surfaces of the interacting objects are physically touching.'
+            },
+            {
+                chapter: 'force',
+                question: 'The force exerted by the action of muscles inside a living body is known as:',
+                options: ['Frictional force', 'Muscular force', 'Electrostatic force', 'Magnetic force'],
+                correct: 1,
+                explanation: 'Muscular force allows us to lift weights, walk, run, and push objects using our muscles.'
+            },
+            {
+                chapter: 'force',
+                question: 'Which force always opposes the relative motion between two surfaces in contact?',
+                options: ['Gravitational force', 'Frictional force', 'Magnetic force', 'Electrostatic force'],
+                correct: 1,
+                explanation: 'Friction acts parallel to contact surfaces, working in the opposite direction of motion to slow things down.'
+            },
+            {
+                chapter: 'force',
+                question: 'Why does a ball rolling along a flat floor eventually slow down and stop even if no one touches it?',
+                options: ['Its internal muscular energy runs out', 'Frictional force between the ball and the floor opposes its motion', 'Atmospheric pressure pulls it backward', 'Magnetic poles pull it to a halt'],
+                correct: 1,
+                explanation: 'Friction between the surface of the ball and the floor opposes its forward movement, gradually bringing it to a stop.'
+            },
+            {
+                chapter: 'force',
+                question: 'Forces that can act across a distance without any physical contact between objects are classified as:',
+                options: ['Contact forces', 'Non-contact forces', 'Muscular efforts', 'Frictional drag'],
+                correct: 1,
+                explanation: 'Non-contact forces, like gravity or magnetism, attract or repel objects without needing to touch them.'
+            },
+            {
+                chapter: 'force',
+                question: 'The attractive or repulsive force exerted by a magnet on iron filings or another magnet is a:',
+                options: ['Contact force', 'Non-contact magnetic force', 'Muscular force', 'Frictional force'],
+                correct: 1,
+                explanation: 'Magnetic force operates through a magnetic field, allowing it to pull or push objects from a distance.'
+            },
+            {
+                chapter: 'force',
+                question: 'The force exerted by a charged body on another charged or uncharged body is known as:',
+                options: ['Magnetic force', 'Electrostatic force', 'Gravitational force', 'Muscular force'],
+                correct: 1,
+                explanation: 'Electrostatic force is a non-contact force that occurs between electrical charges, like a rubbed plastic comb attracting bits of paper.'
+            },
+            {
+                chapter: 'force',
+                question: 'Which non-contact force pulls all objects down toward the earth?',
+                options: ['Frictional force', 'Electrostatic force', 'Gravitational force', 'Magnetic force'],
+                correct: 1,
+                explanation: 'Gravity is an attractive force exerted by the mass of the earth, pulling everything toward its center.'
+            },
+            {
+                chapter: 'force',
+                question: 'Why is gravity considered an attractive force inherent to all matter in the universe?',
+                options: ['It only exists on Earth', 'Every object with mass exerts a gravitational pull on every other object', 'It works only on metallic elements', 'It disappears entirely when objects stop moving'],
+                correct: 1,
+                explanation: 'Gravity is a fundamental property of matter; any object with mass exerts a gravitational pull, though it is only noticeable with massive bodies like planets.'
+            },
+            {
+                chapter: 'force',
+                question: 'The physical quantity defined mathematically as the force acting per unit area of a surface is:',
+                options: ['Work', 'Pressure', 'Friction', 'Acceleration'],
+                correct: 1,
+                explanation: 'Pressure is calculated as force divided by the area over which it is applied: $\text{Pressure} = \text{Force} / \text{Area}$.'
+            },
+            {
+                chapter: 'force',
+                question: 'What is the standard International System (SI) unit used to measure pressure?',
+                options: ['Newton (N)', 'Pascal (Pa)', 'Joule (J)', 'Watt (W)'],
+                correct: 1,
+                explanation: 'The SI unit of pressure is the Pascal (Pa), which is equal to one Newton per square meter ($\text{N/m}^2$).'
+            },
+            {
+                chapter: 'force',
+                question: 'How does pressure change relative to the area of contact when a constant force is applied?',
+                options: ['Pressure increases as the surface area increases', 'Pressure decreases as the surface area increases', 'Pressure remains exactly the same regardless of area', 'Pressure drops to zero instantly on large surfaces'],
+                correct: 1,
+                explanation: 'Pressure is inversely proportional to area ($\text{P} \propto 1/\text{A}$). A larger contact area spreads out the force, reducing the pressure.'
+            },
+            {
+                chapter: 'force',
+                question: 'Why do school bags feature wide shoulder straps instead of thin strings?',
+                options: ['To look more fashionable', 'To increase contact area, reducing the pressure on the student\'s shoulders', 'To increase the total weight of the bag', 'To eliminate friction with clothing'],
+                correct: 1,
+                explanation: 'Wide straps spread the bag\'s weight over a larger surface area, lowering the pressure on your shoulders to make it more comfortable.'
+            },
+            {
+                chapter: 'force',
+                question: 'Why does a sharp knife cut fruits much more easily than a blunt knife?',
+                options: ['A sharp knife has a much larger surface area', 'The tiny surface area of a sharp edge concentrates force to produce very high pressure', 'A sharp knife chemically softens fruit skins', 'A sharp knife weighs more than a blunt knife'],
+                correct: 1,
+                explanation: 'A sharp blade concentrates your force onto a tiny surface area, creating enough pressure to cut through materials easily.'
+            },
+            {
+                chapter: 'force',
+                question: 'Heavy-duty construction vehicles like bulldozers use wide continuous tracks rather than standard tires to:',
+                options: ['Increase their top speed', 'Spread their heavy weight over a larger area, keeping them from sinking into soft soil', 'Reduce the amount of fuel they use', 'Increase friction with the air'],
+                correct: 1,
+                explanation: 'The wide tracks increase the contact area with the ground, lowering the pressure so these heavy machines don\'t sink into mud or sand.'
+            },
+            {
+                chapter: 'force',
+                question: 'An object experiences a force of 500 Newtons applied over a surface area of 5 square meters. What is the resulting pressure?',
+                options: ['2500 Pascals', '100 Pascals', '50 Pascals', '0.01 Pascals'],
+                correct: 1,
+                explanation: 'Using the formula $\text{P} = \text{F}/\text{A}$: $500\text{ N} / 5\text{ m}^2 = 100\text{ Pa}$.'
+            },
+            {
+                chapter: 'force',
+                question: 'Calculate the pressure when a force of 60 Newtons acts on a surface area of 0.5 square meters:',
+                options: ['30 Pascals', '120 Pascals', '12 Pascals', '600 Pascals'],
+                correct: 1,
+                explanation: 'Using the formula $\text{P} = \text{F}/\text{A}$: $60\text{ N} / 0.5\text{ m}^2 = 120\text{ Pa}$.'
+            },
+            {
+                chapter: 'force',
+                question: 'Which of the following matters are collectively referred to as "Fluids"?',
+                options: ['Solids and Liquids', 'Liquids and Gases', 'Solids and Gases', 'Only pure water streams'],
+                correct: 1,
+                explanation: 'Fluids are substances that can flow and change shape freely, which includes both liquids and gases.'
+            },
+            {
+                chapter: 'force',
+                question: 'Do liquids exert pressure on the bottom and sides of the containers holding them?',
+                options: ['No, liquids only exert downward gravitational force', 'Yes, liquids exert pressure on both the bottom and the walls of their container', 'Liquids only exert pressure if they are boiling', 'Pressure is exerted only on the top surface layer'],
+                correct: 1,
+                explanation: 'Fluids exert pressure in all directions, pushing against the bottom and the walls of whatever container they are in.'
+            },
+            {
+                chapter: 'force',
+                question: 'How does the hydrostatic pressure inside a column of water change as you go deeper?',
+                options: ['It stays the same at all depths', 'It increases as depth increases', 'It decreases as depth increases', 'It drops to zero at the bottom of the container'],
+                correct: 1,
+                explanation: 'Pressure increases with depth because of the growing weight of the water column pressing down from above.'
+            },
+            {
+                chapter: 'force',
+                question: 'If you punch three identical holes at the exact same height around a plastic bottle filled with water, what happens?',
+                options: ['Water spurts out furthest from the hole facing north', 'Water streams out with equal force and reaches the same distance from all three holes', 'Water flows only out of one hole at a time', 'No water exits because the pressures balance out'],
+                correct: 1,
+                explanation: 'Fluids exert equal pressure at the same depth, so water will stream out of all three holes with the same force.'
+            },
+            {
+                chapter: 'force',
+                question: 'The thick envelope of air that surrounds the entire earth is known as the:',
+                options: ['Hydrosphere', 'Atmosphere', 'Lithosphere', 'Biosphere'],
+                correct: 1,
+                explanation: 'The atmosphere is the layer of gases surrounding the earth, held in place by gravity.'
+            },
+            {
+                chapter: 'force',
+                question: 'The pressure exerted by the weight of the air column at any point on the earth\'s surface is called:',
+                options: ['Hydrostatic pressure', 'Atmospheric pressure', 'Electrostatic pressure', 'Resultant pressure'],
+                correct: 1,
+                explanation: 'Atmospheric pressure is caused by the weight of the air molecules in the atmosphere pressing down on the earth.'
+            },
+            {
+                chapter: 'force',
+                question: 'Why are our bodies not crushed by the massive weight of the atmospheric air column pressing down on us?',
+                options: ['Our bones are completely solid and indestructible', 'Our internal fluid and blood pressure pushes outward with the same force, balancing the air pressure', 'The air column only presses down on ocean surfaces', 'Planetary magnetic fields shield us from the weight'],
+                correct: 1,
+                explanation: 'The pressure inside our bodies matches the atmospheric pressure outside, balancing the forces so we aren\'t crushed.'
+            },
+            {
+                chapter: 'force',
+                question: 'When you press a rubber sucker against a smooth flat wall, it sticks firmly because:',
+                options: ['A chemical adhesive is activated by friction', 'Most of the air underneath is forced out, and atmospheric pressure holds it against the surface', 'The rubber sucker generates a magnetic charge', 'The wall pushes the sucker inward with muscular force'],
+                correct: 1,
+                explanation: 'Pressing the sucker pushes the air out from underneath it. The higher atmospheric pressure outside then holds it tightly against the wall.'
+            },
+            {
+                chapter: 'force',
+                question: 'What instrument is used to measure atmospheric pressure?',
+                options: ['Thermometer', 'Barometer', 'Ammeter', 'Speedometer'],
+                correct: 1,
+                explanation: 'A barometer is a scientific instrument used to measure atmospheric pressure.'
+            },
+            {
+                chapter: 'force',
+                question: 'In 1654, German scientist Otto von Guericke joined two hollow metal hemispheres together and pumped out all the air inside. Why could teams of horses not pull them apart?',
+                options: ['The metal melted and welded together', 'The massive atmospheric pressure outside pressed the hemispheres together tightly because there was a vacuum inside', 'He used a powerful industrial adhesive', 'The hemispheres became strongly magnetized'],
+                correct: 1,
+                explanation: 'Pumping the air out created a vacuum inside, meaning there was no internal pressure to balance the massive atmospheric pressure pushing them together from the outside.'
+            },
+            {
+                chapter: 'force',
+                question: 'How does atmospheric pressure change as you climb higher up a mountain?',
+                options: ['It increases because you are closer to the sun', 'It decreases because the column of air above you gets shorter and less dense', 'It stays exactly the same as at sea level', 'It drops to zero the moment you leave sea level'],
+                correct: 1,
+                explanation: 'As you go higher, there are fewer air molecules above you, which reduces the weight of the air column and lowers the atmospheric pressure.'
+            }
+        ];
+
+        // System Variables
+        let activeQuestions = [...masterQuestionBank];
+        let currentQuestionIndex = 0;
+        let userScore = 0;
+        let isAnswered = false;
+
+        // Initialize Portal Setup
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            userScore = 0;
+            isAnswered = false;
+            document.getElementById('quizWindow').style.display = 'block';
+            document.getElementById('resultsWindow').style.display = 'none';
+            renderQuestion();
+        }
+
+        // Render Current Question Details
+        function renderQuestion() {
+            if(activeQuestions.length === 0) {
+                document.getElementById('questionText').innerHTML = "No questions match the active configuration filter selected.";
+                document.getElementById('optionsList').innerHTML = "";
+                return;
+            }
+
+            isAnswered = false;
+            const qData = activeQuestions[currentQuestionIndex];
+            
+            document.getElementById('questionTrack').innerText = `Question ${currentQuestionIndex + 1} of ${activeQuestions.length}`;
+            
+            let chText = "All Chapters";
+            if(qData.chapter === 'crop') chText = "Crop Production & Management";
+            if(qData.chapter === 'micro') chText = "Microorganisms: Friend & Foe";
+            if(qData.chapter === 'force') chText = "Force & Pressure";
+            document.getElementById('chapterTag').innerText = chText;
+
+            // Update Progress Tracking Bar
+            const progressPercent = (currentQuestionIndex / activeQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            document.getElementById('questionText').innerText = qData.question;
+            
+            const optionsUl = document.getElementById('optionsList');
+            optionsUl.innerHTML = '';
+            
+            qData.options.forEach((opt, idx) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+                li.innerText = opt;
+                li.onclick = () => selectOption(idx, li);
+                optionsUl.appendChild(li);
+            });
+
+            document.getElementById('explanationBox').style.display = 'none';
+            document.getElementById('nextBtn').innerText = 'Verify Answer';
+        }
+
+        // Select Option Handler
+        function selectOption(selectedIdx, element) {
+            if(isAnswered) return;
+            isAnswered = true;
+
+            const qData = activeQuestions[currentQuestionIndex];
+            const items = document.querySelectorAll('.option-item');
+            
+            items.forEach((item, index) => {
+                item.classList.add('disabled');
+                if(index === qData.correct) {
+                    item.classList.add('correct'); // Highlight accurate choice
+                }
+            });
+
+            if(selectedIdx === qData.correct) {
+                userScore++;
+            } else {
+                element.classList.add('incorrect'); // Highlight inaccurate user selection
+            }
+
+            document.getElementById('explanationText').innerText = qData.explanation;
+            document.getElementById('explanationBox').style.display = 'block';
+            document.getElementById('nextBtn').innerText = (currentQuestionIndex === activeQuestions.length - 1) ? 'View Final Report' : 'Next Question';
+        }
+
+        // Next Button Handler
+        function handleNext() {
+            if(!isAnswered) {
+                alert('Please select an option to review your answer before proceeding.');
+                return;
+            }
+
+            if(currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Filter Questions By Segment Selection
+        function filterQuiz(chapterFilter) {
+            const buttons = document.querySelectorAll('.btn-filter');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if(chapterFilter === 'all') {
+                activeQuestions = [...masterQuestionBank];
+            } else {
+                activeQuestions = masterQuestionBank.filter(q => q.chapter === chapterFilter);
+            }
+            initQuiz();
+        }
+
+        // Render Performance Metrics Window
+        function showResults() {
+            document.getElementById('progressBar').style.width = `100%`;
+            document.getElementById('quizWindow').style.display = 'none';
+            const resWin = document.getElementById('resultsWindow');
+            resWin.style.display = 'block';
+
+            document.getElementById('scoreDisplay').innerText = `${userScore} / ${activeQuestions.length}`;
+
+            const ratio = userScore / activeQuestions.length;
+            let feedbackText = "Keep practicing! Review standard textbooks to solidify foundational principles.";
+            if(ratio >= 0.85) feedbackText = "Outstanding performance! You show high mastery of standard Class 8 concepts.";
+            else if(ratio >= 0.6) feedbackText = "Good effort! Go through the explanations for missed questions to improve.";
+            
+            document.getElementById('performanceFeedback').innerText = feedbackText;
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // Trigger on load
+        initQuiz();
+    </script>
+</body>
+</html>
